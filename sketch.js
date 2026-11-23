@@ -81,7 +81,7 @@ function setup() {
     const window = { width: WIDTH, height: WIDTH };
     const dropPoint = { x: WIDTH / 2, y: 0 };
     const windowMatrix = createMatrix(WIDTH, HEIGHT, blockSize);
-    // console.log(windowMatrix);   
+    console.log(windowMatrix);
 
     return { window, shapes, dropPoint, blockSize, currentShape };
 }
