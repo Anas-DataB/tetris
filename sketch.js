@@ -1,149 +1,76 @@
 const r = require("raylib");
+const { colorBoard, clearShapePreview, } = require("./matrix");
+const { drawBoard, clearCompletedRows, drawBoardGrid } = require("./board");
+const { canPlaceShape } = require("./collision");
+const { calculateNextPosition, updateShapePosition, resetPos } = require("./position");
+const { lockShape, spawnNewShape, drawNextShape, handleShapeRotation, } = require("./shape");
+const { updateGameState, drawGameOver } = require("./game_state");
+const { board, window, blockSize, currentShape, shapePos, timer, gameState, grid, palette, nextShape } = require("./constant");
 
 function running() {
     return !r.WindowShouldClose();
 }
 
-const createMatrix = function (width, height, blockSize) {
-    const matrix = [];
-    for (let row = 0; row < height; row += blockSize) {
-        const cols = [];
-        for (let col = 0; col < width; col += blockSize) {
-            cols.push({ x: col, y: row, flag: false });
-        }
-        matrix.push(cols);
-    }
-    return matrix;
-};
-
 function setup() {
-    const WIDTH = 600;
-    const HEIGHT = 600;
+
     const title = "Tetris";
     const fps = 60;
 
     r.SetConfigFlags(r.FLAG_WINDOW_HIGHDPI);
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(WIDTH, HEIGHT, title);
+    r.InitWindow(window.width, window.height, title);
     r.SetTargetFPS(fps);
 
-
-    const shapes = {
-        i: {
-            width: 1,
-            height: 4,
-            points: [
-                [{ r: 255, g: 0, b: 0, a: 255 }],
-                [{ r: 255, g: 0, b: 0, a: 255 }],
-                [{ r: 255, g: 0, b: 0, a: 255 }],
-                [{ r: 255, g: 0, b: 0, a: 255 }]
-            ]
-        },
-        j: {
-            width: 2,
-            height: 4,
-            points: [
-                [{ r: 255, g: 0, b: 0, a: 255 }, { r: 255, g: 0, b: 0, a: 255 }],
-                [{ r: 255, g: 0, b: 0, a: 255 }, r.BLUE],
-                [{ r: 255, g: 0, b: 0, a: 255 }, r.BLUE],
-                [{ r: 255, g: 0, b: 0, a: 255 }, r.BLUE]
-            ]
-        },
-        o: {
-            width: 2,
-            height: 2,
-            points: [
-                [{ r: 255, g: 0, b: 0, a: 255 }, { r: 255, g: 0, b: 0, a: 255 }],
-                [{ r: 255, g: 0, b: 0, a: 255 }, { r: 255, g: 0, b: 0, a: 255 }],
-            ]
-        },
-        s: {
-            width: 3,
-            height: 2,
-            points: [
-                [r.BLUE, { r: 255, g: 0, b: 0, a: 255 }, { r: 255, g: 0, b: 0, a: 255 }],
-                [{ r: 255, g: 0, b: 0, a: 255 }, { r: 255, g: 0, b: 0, a: 255 }, r.BLUE],
-            ]
-        },
-        t: {
-            width: 3,
-            height: 2,
-            points: [
-                [{ r: 255, g: 0, b: 0, a: 255 }, { r: 255, g: 0, b: 0, a: 255 }, { r: 255, g: 0, b: 0, a: 255 }],
-                [r.BLUE, { r: 255, g: 0, b: 0, a: 255 }, r.BLUE],
-            ]
-        },
-    };
-
-
-    const currentShape = shapes.s;
-    const blockSize = 30;
-    const window = { width: WIDTH, height: WIDTH };
-    const dropPoint = { x: WIDTH / 2, y: 0 };
-    const windowMatrix = createMatrix(WIDTH, HEIGHT, blockSize);
-    console.log(windowMatrix);
-
-    return { window, shapes, dropPoint, blockSize, currentShape };
+    colorBoard(currentShape, board, shapePos);
+    return { board, window, blockSize, currentShape, shapePos, timer, gameState, grid, palette, nextShape };
 }
 
-function getRotated90deg(bitmap) {
-    const rotated = [];
-
-    for (let i = 0; i < bitmap.width; i++) {
-        const colsInRow = [];
-
-        for (let j = bitmap.height - 1; j >= 0; j--) {
-            colsInRow.push(bitmap.points[j][i]);
-        }
-
-        rotated.push(colsInRow);
-    }
-
-    return {
-        width: rotated[0].length,
-        height: rotated.length,
-        points: rotated
-    };
-}
 
 
 function update(world) {
-    if (r.IsKeyPressed(r.KEY_UP)) {
-        world.currentShape = getRotated90deg(world.currentShape);
+    const { board, currentShape, shapePos, timer, gameState, palette } = world;
+    updateGameState(gameState, board);
+    if (gameState.isGameOver) {
+        return;
     }
-    if (r.IsKeyPressed(r.KEY_RIGHT)) {
-        world.dropPoint.x += world.blockSize;
-    }
-    if (r.IsKeyPressed(r.KEY_LEFT)) {
-        world.dropPoint.x -= world.blockSize;
-    }
+    handleShapeRotation(currentShape, board, shapePos, palette);
+    updateTimer(timer);
 
-    world.dropPoint.y += 2;
-    // console.log(world.shapes.i);
+    if (!canPlaceShape(currentShape, board, shapePos)) {
+        lockShape(currentShape, board, shapePos);
+        clearCompletedRows(board);
+        resetPos(shapePos);
+        spawnNewShape(world);
+        gameState.score += 1;
+        return;
+    }
+    const nextPos = calculateNextPosition(board, currentShape, shapePos, timer);
+    clearShapePreview(currentShape, board, shapePos, palette.board);
+    updateShapePosition(shapePos, nextPos);
+    colorBoard(currentShape, board, shapePos);
 }
 
-const drawShape = function (shape, startX, startY, blockSize) {
-    for (let row = 0; row < shape.length; row++) {
-        for (let col = 0; col < shape[row].length; col++) {
-            r.DrawRectangle(startX + (col * blockSize), startY + (row * blockSize), blockSize, blockSize, shape[row][col]);
-        }
-    }
+
+function updateTimer(timer) {
+    timer.interval += r.GetFrameTime();
+}
+
+const drawScore = function (score) {
+    r.DrawText(`Score\n   ${score}`, 450, 100, 40, r.RED);
 };
 
-const drawGrid = function (blockSize, window) {
-    for (let row = 0; row < window.height; row += blockSize) {
-        r.DrawLine(row, 0, row, window.height, r.BLACK);
-    }
-    for (let col = 0; col < window.width; col += blockSize) {
-        r.DrawLine(0, col, window.width, col, r.BLACK);
-    }
-};
 
 function draw(world) {
+    const { board, blockSize, gameState, grid, palette, nextShape } = world;
     r.BeginDrawing();
-    r.ClearBackground(r.BLUE);
-    drawGrid(world.blockSize, world.window);
-    drawShape(world.currentShape.points, world.dropPoint.x, world.dropPoint.y, world.blockSize);
+    r.ClearBackground(palette.bg);
+    drawBoard(board, blockSize);
+    drawBoardGrid(blockSize, grid);
+    drawNextShape(blockSize, nextShape);
+    drawScore(gameState.score);
+    if (gameState.isGameOver) {
+        drawGameOver(gameState.score);
+    }
     r.EndDrawing();
 }
 
