@@ -1,4 +1,3 @@
-
 const pushMatrix = function (startRow, startCol, matrix1, matrix2) {
     const endRow = startRow + matrix2.length;
     const endCol = startCol + matrix2[0].length;
@@ -11,9 +10,7 @@ const pushMatrix = function (startRow, startCol, matrix1, matrix2) {
             matrix1[row][col] = matrix2[row - startRow][col - startCol];
         }
     }
-
 };
-
 
 const popMatrix = function (startRow, startCol, matrix, matrix2) {
     const endRow = startRow + matrix2.length;
@@ -27,9 +24,7 @@ const popMatrix = function (startRow, startCol, matrix, matrix2) {
             matrix[row][col] = 0;
         }
     }
-
 };
-
 
 const createZeroMatrix = function (rows, cols) {
     const matrix = [];
@@ -56,22 +51,19 @@ const createColorBoard = function (rows, cols, color) {
     return matrix;
 };
 
-const colorBoard = function (shape, colorBoard, currPos) {
+const colorBoard = function (shape, board, currPos) {
     const endRow = currPos.row + shape.blocks.length;
     const endCol = currPos.col + shape.blocks[0].length;
     for (let row = currPos.row; row < endRow; row++) {
         for (let col = currPos.col; col < endCol; col++) {
-            if (shape.blocks[row - currPos.row][col - currPos.col]) {
-                colorBoard[row][col].color = shape.color;
+            if (shape.blocks[row - currPos.row][col - currPos.col] === 1) {
+                board[row][col].color = shape.color;
             }
         }
     }
 };
 
-
-
 const clearShapePreview = function (shape, colorBoard, currPos, defaultColor) {
-    // const color = { r: 0, g: 0, b: 0, a: 255 };
     const endRow = currPos.row + shape.blocks.length;
     const endCol = currPos.col + shape.blocks[0].length;
 
@@ -117,5 +109,5 @@ module.exports = {
     createZeroMatrix,
     colorBoard,
     clearShapePreview,
-    getRotated90deg
+    getRotated90deg,
 };

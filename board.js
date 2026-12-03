@@ -1,12 +1,17 @@
 const r = require("raylib");
 
 const drawBoard = function (board, blockSize) {
-
     for (let row = 0; row < board.length; row++) {
         for (let col = 0; col < board[row].length; col++) {
-            r.DrawRectangle(col * blockSize, row * blockSize, blockSize, blockSize, board[row][col].color);
+            r.DrawRectangle(
+                col * blockSize,
+                row * blockSize,
+                blockSize,
+                blockSize,
+                board[row][col].color,
+            );
         }
-    };
+    }
 };
 
 const getInactiveRow = function (cols, color, active) {
@@ -32,22 +37,36 @@ const clearCompletedRows = function (matrix) {
         if (isFilled) {
             matrix.splice(row, 1);
             row--;
-            const inactiveRow = getInactiveRow(matrix[row].length, { r: 0, g: 0, b: 0, a: 255 }, false);
+            const inactiveRow = getInactiveRow(
+                matrix[row].length,
+                { r: 0, g: 0, b: 0, a: 255 },
+                false,
+            );
             matrix.unshift(inactiveRow);
         }
     }
 };
 
-
 const drawBoardGrid = function (blockSize, grid) {
     for (let row = 0; row < grid.cols; row++) {
-        r.DrawLine(blockSize * row, 0, blockSize * row, blockSize * grid.rows, r.BLACK);
+        r.DrawLine(
+            blockSize * row,
+            0,
+            blockSize * row,
+            blockSize * grid.rows,
+            r.BLACK,
+        );
     }
     for (let col = 0; col < grid.rows; col++) {
-        r.DrawLine(0, col * blockSize, blockSize * grid.cols, col * blockSize, r.BLACK);
+        r.DrawLine(
+            0,
+            col * blockSize,
+            blockSize * grid.cols,
+            col * blockSize,
+            r.BLACK,
+        );
     }
 };
-
 
 module.exports = {
     drawBoard,
