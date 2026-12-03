@@ -70,7 +70,7 @@ function update(world) {
 
     if (!canPlaceShape(currentShape, board, shapePos)) {
         lockShape(currentShape, board, shapePos);
-        clearCompletedRows(board);
+        world.board = clearCompletedRows(board);
 
         resetPos(shapePos);
         spawnNewShape(world);

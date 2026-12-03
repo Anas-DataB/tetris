@@ -1,4 +1,5 @@
 const r = require("raylib");
+const { rows } = require("./constant");
 
 const drawBoard = function (board, blockSize) {
     for (let row = 0; row < board.length; row++) {
@@ -19,28 +20,16 @@ const inactiveCol = () => ({
     active: false,
 });
 
-const clearCompletedRows = function (matrix) {
-    for (let row = 0; row < matrix.length; row++) {
-        let isFilled = true;
-        for (let col = 0; col < matrix[row].length; col++) {
-            if (matrix[row][col].active === false) {
-                isFilled = false;
-                break;
-            }
-        }
-        if (isFilled) {
-            matrix.splice(row, 1);
-            row--;
-            const inactiveRow = Array.from(
-                { length: matrix[row].length },
-                inactiveCol,
-            );
-            matrix.unshift(inactiveRow);
-        }
+const isInactiveCol = (col) => col.active === false;
+
+const clearCompletedRows = function (board) {
+    if (board.every((row) => row.some(isInactiveCol))) {
+        return board;
     }
+    return getUpdatedBored(board);
 };
 
-const drawBoardGrid = function (blockSize, grid) {
+const drawVerticalLines = (grid, blockSize) => {
     for (let row = 0; row < grid.cols; row++) {
         r.DrawLine(
             blockSize * row,
@@ -50,6 +39,9 @@ const drawBoardGrid = function (blockSize, grid) {
             r.BLACK,
         );
     }
+};
+
+const drawHorizontalLines = (grid, blockSize) => {
     for (let col = 0; col < grid.rows; col++) {
         r.DrawLine(
             0,
@@ -61,8 +53,22 @@ const drawBoardGrid = function (blockSize, grid) {
     }
 };
 
+const drawBoardGrid = function (blockSize, grid) {
+    drawVerticalLines(grid, blockSize);
+    drawHorizontalLines(grid, blockSize);
+};
+
 module.exports = {
     drawBoard,
     clearCompletedRows,
     drawBoardGrid,
+};
+const getUpdatedBored = (board) => {
+    const newBoard = board.filter((row) => row.some(isInactiveCol));
+    const clearRowCount = board.length - newBoard.length;
+    const inactiveRow = () =>
+        Array.from({ length: board[0].length }, inactiveCol);
+    const inactiveRows = Array.from({ length: clearRowCount }, inactiveRow);
+    newBoard.unshift(...inactiveRows);
+    return newBoard;
 };
