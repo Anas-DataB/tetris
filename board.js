@@ -14,16 +14,10 @@ const drawBoard = function (board, blockSize) {
     }
 };
 
-const getInactiveRow = function (cols, color, active) {
-    const row = [];
-    for (let col = 0; col < cols; col++) {
-        row.push({
-            active,
-            color,
-        });
-    }
-    return row;
-};
+const inactiveCol = () => ({
+    color: { r: 0, g: 0, b: 0, a: 255 },
+    active: false,
+});
 
 const clearCompletedRows = function (matrix) {
     for (let row = 0; row < matrix.length; row++) {
@@ -37,10 +31,9 @@ const clearCompletedRows = function (matrix) {
         if (isFilled) {
             matrix.splice(row, 1);
             row--;
-            const inactiveRow = getInactiveRow(
-                matrix[row].length,
-                { r: 0, g: 0, b: 0, a: 255 },
-                false,
+            const inactiveRow = Array.from(
+                { length: matrix[row].length },
+                inactiveCol,
             );
             matrix.unshift(inactiveRow);
         }
